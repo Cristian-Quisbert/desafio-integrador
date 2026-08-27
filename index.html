@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(','\\)'], ['$', '$']], displayMath: [['\\[','\\]'], ['$$','$$']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desafío Integrador</title>
+<style>
+:root{
+  --bg:#f4f6f8;--card:#fff;--text:#18212b;--muted:#64748b;
+  --primary:#2563eb;--primary-dark:#1d4ed8;--border:#dbe2ea;
+  --success:#15803d;--warning:#b45309;--danger:#b91c1c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.5}
+header{background:#172554;color:white;padding:34px 20px}
+header .wrap{max-width:1100px;margin:auto}
+h1{margin:0 0 8px;font-size:clamp(1.7rem,4vw,2.6rem)}
+header p{margin:0;color:#dbeafe}
+main{max-width:1100px;margin:24px auto;padding:0 16px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+nav button{border:1px solid var(--border);background:white;color:var(--text);padding:10px 15px;border-radius:9px;cursor:pointer;font-weight:650}
+nav button.active,nav button:hover{background:var(--primary);color:white;border-color:var(--primary)}
+.section{display:none}
+.section.active{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 2px 8px #00000008}
+h2{margin-top:0;color:#172554}
+h3{color:#1e3a8a;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field label{display:block;font-weight:650;margin-bottom:5px}
+input{width:100%;padding:10px 11px;border:1px solid #cbd5e1;border-radius:8px;font-size:1rem;background:white}
+input:focus{outline:2px solid #93c5fd;border-color:var(--primary)}
+button.calc{margin-top:14px;background:var(--primary);color:white;border:0;padding:11px 17px;border-radius:8px;font-weight:700;cursor:pointer}
+button.calc:hover{background:var(--primary-dark)}
+.result{margin-top:16px;padding:15px;background:#eff6ff;border-left:4px solid var(--primary);border-radius:7px}
+.result strong{color:#172554}
+.formula{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;padding:12px;margin:10px 0;font-family:Georgia,serif;font-size:1.05rem;overflow-x:auto}
+.note{color:var(--muted);font-size:.94rem}
+.ok{color:var(--success);font-weight:700}
+.warn{color:var(--warning);font-weight:700}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{border:1px solid var(--border);padding:9px;text-align:left}
+th{background:#f1f5f9}
+footer{text-align:center;color:var(--muted);padding:25px}
+@media(max-width:700px){
+ .grid{grid-template-columns:1fr}
+ .card{padding:16px}
+ nav button{flex:1 1 45%}
+ table{font-size:.9rem}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<h1>Desafío Integrador — Cálculo I</h1>
+<p>Error absoluto · Error relativo · Taylor · Residuo de Lagrange · Propagación del error</p>
+</div>
+</header>
+
+<main>
+<nav>
+<button class="tab active" data-tab="e1">Ejercicio 1</button>
+<button class="tab" data-tab="e2">Ejercicio 2</button>
+<button class="tab" data-tab="e3">Ejercicio 3</button>
+<button class="tab" data-tab="teoria">Fórmulas</button>
+</nav>
+
+<section id="e1" class="section active">
+<div class="card">
+<h2>Ejercicio 1 — Error absoluto, relativo y propagación</h2>
+<p>Una placa cuadrada tiene un valor medido de <b>12.4 cm</b> y un valor de referencia de <b>12.5 cm</b>. El área es \(A=x^2\).</p>
+<div class="grid">
+<div class="field"><label>Valor aproximado \(x_a\) (cm)</label><input id="e1xa" type="number" step="any" value="12.4"></div>
+<div class="field"><label>Valor verdadero \(x_v\) (cm)</label><input id="e1xv" type="number" step="any" value="12.5"></div>
+</div>
+<button class="calc" onclick="calcE1()">Calcular</button>
+<div id="r1" class="result"></div>
+</div>
+</section>
+
+<section id="e2" class="section">
+<div class="card">
+<h2>Ejercicio 2 — Taylor y residuo de Lagrange</h2>
+<p>Para \(f(x)=e^x\), alrededor de \(a=0\), aproxima \(e^{0.3}\) con Taylor de grado 1 y 2 y compara los errores.</p>
+<div class="grid">
+<div class="field"><label>Punto \(x\)</label><input id="e2x" type="number" step="any" value="0.3"></div>
+<div class="field"><label>Punto de expansión \(a\)</label><input id="e2a" type="number" step="any" value="0"></div>
+</div>
+<button class="calc" onclick="calcE2()">Calcular</button>
+<div id="r2" class="result"></div>
+</div>
+</section>
+
+<section id="e3" class="section">
+<div class="card">
+<h2>Ejercicio 3 — Síntesis integradora: péndulo simple</h2>
+<p>Se estima la gravedad mediante:</p>
+<div class="formula">\(g = \dfrac{4\pi^2L}{T^2}\)</div>
+<div class="grid">
+<div class="field"><label>Longitud \(L\) (m)</label><input id="L" type="number" step="any" value="1.000"></div>
+<div class="field"><label>Incertidumbre \(\Delta L\) (m)</label><input id="dL" type="number" step="any" value="0.002"></div>
+<div class="field"><label>Período \(T\) (s)</label><input id="T" type="number" step="any" value="2.006"></div>
+<div class="field"><label>Incertidumbre \(\Delta T\) (s)</label><input id="dT" type="number" step="any" value="0.004"></div>
+<div class="field"><label>Gravedad de referencia (m/s²)</label><input id="gReal" type="number" step="any" value="9.8"></div>
+</div>
+<button class="calc" onclick="calcE3()">Calcular</button>
+<div id="r3" class="result"></div>
+</div>
+</section>
+
+<section id="teoria" class="section">
+<div class="card">
+<h2>Fórmulas principales</h2>
+<h3>Error absoluto</h3>
+<div class="formula">\(E_a=|x_v-x_a|\)</div>
+<h3>Error relativo porcentual</h3>
+<div class="formula">\(E_r(\%)=\dfrac{|x_v-x_a|}{|x_v|}\times100\)</div>
+<h3>Taylor</h3>
+<div class="formula">\(P_n(x)=\sum_{k=0}^{n}\dfrac{f^{(k)}(a)}{k!}(x-a)^k\)</div>
+<h3>Residuo de Lagrange</h3>
+<div class="formula">\(R_n(x)=\dfrac{f^{(n+1)}(\xi)}{(n+1)!}(x-a)^{n+1}\)</div>
+<h3>Propagación de primer orden</h3>
+<div class="formula">\(\Delta y\approx\sum_i\left|\dfrac{\partial f}{\partial x_i}\right|\Delta x_i\)</div>
+<p class="note">Estas son las relaciones utilizadas en el documento del desafío.</p>
+</div>
+</section>
+</main>
+
+<footer>Calculadora interactiva basada en el Desafío Integrador de Cálculo I.</footer>
+
+<script>
+const fmt=(n,d=6)=>Number.isFinite(n)?n.toFixed(d):"—";
+function typesetMath(){
+  if(window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise();
+}
+function val(id){return parseFloat(document.getElementById(id).value)}
+function calcE1(){
+ const xa=val("e1xa"), xv=val("e1xv");
+ if(!Number.isFinite(xa)||!Number.isFinite(xv)||xv===0){r1.innerHTML="Introduce valores válidos.";return}
+ const ea=Math.abs(xv-xa);
+ const er=ea/Math.abs(xv)*100;
+ const dA=2*Math.abs(xv)*ea;
+ const A=xv*xv;
+ const erA=dA/A*100;
+ r1.innerHTML=`
+ <table><tr><th>Magnitud</th><th>Resultado</th></tr>
+ <tr><td>Error absoluto</td><td><b>${fmt(ea,6)} cm</b></td></tr>
+ <tr><td>Error relativo porcentual</td><td><b>${fmt(er,6)} %</b></td></tr>
+ <tr><td>Área de referencia</td><td><b>${fmt(A,6)} cm²</b></td></tr>
+ <tr><td>Error absoluto propagado del área</td><td><b>${fmt(dA,6)} cm²</b></td></tr>
+ <tr><td>Error relativo porcentual del área</td><td><b>${fmt(erA,6)} %</b></td></tr></table>`;
+ typesetMath();
+}
+function taylorExp(x,a,n){
+ let s=0;
+ for(let k=0;k<=n;k++) s+=Math.exp(a)*Math.pow(x-a,k)/factorial(k);
+ return s;
+}
+function factorial(n){let r=1;for(let i=2;i<=n;i++)r*=i;return r}
+function calcE2(){
+ const x=val("e2x"),a=val("e2a");
+ if(!Number.isFinite(x)||!Number.isFinite(a)){r2.innerHTML="Introduce valores válidos.";return}
+ // Para e^x, todos los derivados son e^x. Se permite cualquier a.
+ const real=Math.exp(x);
+ const p1=Math.exp(a)*(1+(x-a));
+ const p2=Math.exp(a)*(1+(x-a)+Math.pow(x-a,2)/2);
+ const ea1=Math.abs(real-p1), ea2=Math.abs(real-p2);
+ const er1=ea1/Math.abs(real)*100, er2=ea2/Math.abs(real)*100;
+ // Cota R2: max e^xi = e^x si x>a; si x<a, el máximo en [x,a] es e^a.
+ const M=Math.exp(Math.max(x,a));
+ const bound=M*Math.pow(Math.abs(x-a),3)/6;
+ r2.innerHTML=`
+ <table><tr><th>Concepto</th><th>Resultado</th></tr>
+ <tr><td>Valor real \(e^x\)</td><td><b>${fmt(real,10)}</b></td></tr>
+ <tr><td>Taylor grado 1</td><td><b>${fmt(p1,10)}</b></td></tr>
+ <tr><td>Error absoluto P₁</td><td>${fmt(ea1,10)}</td></tr>
+ <tr><td>Error relativo P₁</td><td>${fmt(er1,8)} %</td></tr>
+ <tr><td>Taylor grado 2</td><td><b>${fmt(p2,10)}</b></td></tr>
+ <tr><td>Error absoluto P₂</td><td>${fmt(ea2,10)}</td></tr>
+ <tr><td>Error relativo P₂</td><td>${fmt(er2,8)} %</td></tr>
+ <tr><td>Cota de Lagrange para P₂</td><td><b>≤ ${fmt(bound,10)}</b></td></tr></table>
+ <p class="note">La cota usa \(M=e^{\\max(x,a)}\), que coincide con el criterio de acotar \(e^\\xi\) en el intervalo entre \(a\) y \(x\).</p>`;
+ typesetMath();
+}
+function calcE3(){
+ const L=val("L"),dL=val("dL"),T=val("T"),dT=val("dT"),gReal=val("gReal");
+ if([L,dL,T,dT,gReal].some(v=>!Number.isFinite(v))||L<=0||T<=0){r3.innerHTML="Introduce valores válidos.";return}
+ const pi=Math.PI;
+ const g=4*pi*pi*L/(T*T);
+ const ea=Math.abs(gReal-g), er=ea/Math.abs(gReal)*100;
+ const dg_dL=4*pi*pi/(T*T);
+ const dg_dT=-8*pi*pi*L/(T*T*T);
+ const dg=Math.abs(dg_dL)*dL+Math.abs(dg_dT)*dT;
+ const erProp=dg/Math.abs(g)*100;
+ // Taylor grado 1 de g(T), con L fijo, alrededor de T=2
+ const a=2;
+ const ga=4*pi*pi*L/(a*a);
+ const derivA=-8*pi*pi*L/(a*a*a);
+ const gTaylor=ga+derivA*(T-a);
+ const taylorDiff=Math.abs(g-gTaylor);
+ r3.innerHTML=`
+ <table><tr><th>Magnitud</th><th>Resultado</th></tr>
+ <tr><td>Valor experimental de g</td><td><b>${fmt(g,8)} m/s²</b></td></tr>
+ <tr><td>Error absoluto respecto a ${gReal} m/s²</td><td><b>${fmt(ea,8)} m/s²</b></td></tr>
+ <tr><td>Error relativo porcentual</td><td><b>${fmt(er,8)} %</b></td></tr>
+ <tr><td>∂g/∂L</td><td>${fmt(dg_dL,8)}</td></tr>
+ <tr><td>∂g/∂T</td><td>${fmt(dg_dT,8)}</td></tr>
+ <tr><td>Error propagado Δg</td><td><b>${fmt(dg,8)} m/s²</b></td></tr>
+ <tr><td>Error relativo propagado</td><td><b>${fmt(erProp,8)} %</b></td></tr>
+ <tr><td>Taylor grado 1 de g(T) en T=2</td><td><b>${fmt(gTaylor,8)} m/s²</b></td></tr>
+ <tr><td>Diferencia Taylor vs. cálculo directo</td><td>${fmt(taylorDiff,8)} m/s²</td></tr></table>
+ <p class="${dg>=ea?'warn':'ok'}"><b>Interpretación:</b> ${dg>=ea?'la incertidumbre propagada es comparable o mayor que la discrepancia observada.':'la incertidumbre propagada es menor que la discrepancia observada.'}</p>
+ <p class="note">La propagación usada es la suma de los valores absolutos de las contribuciones de primer orden, tal como plantea el documento.</p>`;
+ typesetMath();
+}
+document.querySelectorAll(".tab").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById(btn.dataset.tab).classList.add("active");
+ });
+});
+calcE1();calcE2();calcE3();
+</script>
+</body>
+</html>
